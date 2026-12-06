@@ -99,3 +99,23 @@ sequenceDiagram
         end
     end
 ```
+
+## Node.js application
+
+The consolidated Node.js version is in [`src/accounting/index.js`](../src/accounting/index.js).
+It keeps balances in memory for the duration of a run and uses integer cents to
+avoid floating-point arithmetic. Zero-value transactions remain allowed;
+negative or malformed amounts are rejected, and credits that exceed the
+six-digit balance capacity are declined without changing the balance.
+
+From the repository root, install the app prerequisites and start it with:
+
+```bash
+cd src/accounting
+npm install
+npm start
+```
+
+The app uses only Node.js built-in modules, so there are no third-party runtime
+dependencies. It can also be started with the **Run Accounting Application**
+configuration in `.vscode/launch.json`.
