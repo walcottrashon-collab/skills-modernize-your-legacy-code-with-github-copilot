@@ -1,0 +1,35 @@
+# COBOL Account Management System Test Plan
+
+This plan describes the current behavior of the COBOL application. It is
+intended for stakeholder review and as a baseline for tests in the Node.js
+replacement. It does not assume additional business rules that are not
+implemented in the COBOL code.
+
+Run each case in a fresh application process unless the steps explicitly say to
+continue in the same process. `TBD` in the Actual Result and Status columns
+means the case has not yet been executed; record the observed result and mark
+Pass or Fail during validation.
+
+For TC-013 through TC-015, the COBOL implementation does not define safe
+behavior. Their expected results below describe the current Node.js
+implementation's data-integrity safeguards and should be confirmed with
+stakeholders; they are not claims about legacy COBOL behavior.
+
+| Test Case ID | Test Case Description | Pre-conditions | Test Steps | Expected Result | Actual Result | Status (Pass/Fail) | Comments |
+|---|---|---|---|---|---|---|---|
+| TC-001 | Display the account menu | Application is started. | 1. Observe the initial screen.<br>2. Do not select an operation yet. | The menu displays View Balance, Credit Account, Debit Account, and Exit, with choices 1 through 4. | TBD | TBD | Confirms the available user operations. |
+| TC-002 | Initialize and view the starting balance | Start a fresh application process. | 1. Select `1` (View Balance). | The application displays the starting balance as `001000.00`. | TBD | TBD | The stored balance is initialized to 1000.00 at program start. |
+| TC-003 | Credit a positive amount | Start a fresh application process with the starting balance of 1000.00. | 1. Select `2` (Credit Account).<br>2. Enter `125.50`.<br>3. Select `1` (View Balance). | A successful credit message is displayed; the subsequent balance is `001125.50`. | TBD | TBD | Confirms addition and retention of the updated balance during the same run. |
+| TC-004 | Credit zero | Start a fresh application process. | 1. Select `2`.<br>2. Enter `0.00`.<br>3. Select `1`. | The current implementation accepts the numeric zero, reports a successful credit, and displays an unchanged balance of `001000.00`. | TBD | TBD | There is no positive-amount validation. Confirm with stakeholders whether zero-value credits should be allowed. |
+| TC-005 | Debit less than the available balance | Start a fresh application process with the starting balance of 1000.00. | 1. Select `3` (Debit Account).<br>2. Enter `250.25`.<br>3. Select `1`. | A successful debit message is displayed; the subsequent balance is `000749.75`. | TBD | TBD | Confirms subtraction when the balance covers the debit. |
+| TC-006 | Debit the exact available balance | Start a fresh application process with the starting balance of 1000.00. | 1. Select `3`.<br>2. Enter `1000.00`.<br>3. Select `1`. | The debit is allowed because the balance is greater than or equal to the amount. The resulting balance is `000000.00`; no insufficient-funds message is displayed. | TBD | TBD | Covers the equality boundary in the debit check. |
+| TC-007 | Debit more than the available balance | Start a fresh application process with the starting balance of 1000.00. | 1. Select `3`.<br>2. Enter `1000.01`.<br>3. Select `1`. | The application displays the insufficient-funds message. The balance remains `001000.00`. | TBD | TBD | Confirms that a rejected debit does not write a changed balance. |
+| TC-008 | Debit zero | Start a fresh application process. | 1. Select `3`.<br>2. Enter `0.00`.<br>3. Select `1`. | The current implementation reports a successful debit and the balance remains `001000.00`. | TBD | TBD | There is no positive-amount validation. Confirm whether zero-value debits should be allowed. |
+| TC-009 | Handle an out-of-range menu choice | Application is running and displaying the menu. | 1. Enter `0`.<br>2. At the next menu prompt, enter `5`. | For each choice, the application displays `Invalid choice, please select 1-4.` and continues to display the menu. | TBD | TBD | The menu choice is a single-digit numeric field. |
+| TC-010 | Exit the application | Application is running and displaying the menu. | 1. Select `4` (Exit). | The menu loop ends and the application displays `Exiting the program. Goodbye!`. | TBD | TBD | Confirms normal termination. |
+| TC-011 | Retain updates across operations in one run | Start a fresh application process. | 1. Credit `25.00`.<br>2. View the balance.<br>3. Debit `10.00`.<br>4. View the balance again. | The first view shows `001025.00`; the final view shows `001015.00`. | TBD | TBD | Confirms that reads and writes use the same in-memory stored balance. |
+| TC-012 | Reset the balance after restarting | Start a fresh application process. | 1. Credit `25.00` and verify the resulting balance.<br>2. Exit the application.<br>3. Start a new process and view the balance. | The new process displays `001000.00`; the prior run's update was not persisted. | TBD | TBD | This is current in-memory-only behavior. Stakeholders should confirm whether the Node.js application must persist balances. |
+| TC-013 | Enter a negative account amount | Application is running and displaying the credit or debit amount prompt. | 1. Enter a negative amount, such as `-1.00`.<br>2. Enter a valid amount when prompted again.<br>3. View the balance. | The Node.js application rejects the negative amount, asks for a valid amount, and does not apply the negative value. | TBD | TBD | COBOL's unsigned `PIC 9(6)V99` field has no explicit validation; stakeholders should confirm the Node.js rejection policy. |
+| TC-014 | Enter non-numeric amount input | Application is running and displaying the credit or debit amount prompt. | 1. Enter alphabetic input, such as `abc`.<br>2. Enter a valid amount when prompted again.<br>3. View the balance. | The Node.js application rejects the malformed amount, asks for a valid amount, and changes the balance only for the valid amount. | TBD | TBD | COBOL has no explicit malformed-input handling; stakeholders should confirm the Node.js validation response. |
+| TC-015 | Credit an amount that exceeds the balance field capacity | Start a fresh application process with the starting balance of 1000.00. | 1. Select `2`.<br>2. Enter `999000.00`.<br>3. View the balance. | The Node.js application declines the credit because the resulting balance would exceed `999999.99`; the balance remains `001000.00`. | TBD | TBD | COBOL has no explicit overflow check. Stakeholders should confirm the Node.js maximum-balance policy. |
+| TC-016 | Debit the largest representable amount | Start a fresh application process with the starting balance of 1000.00. | 1. Select `3` (Debit Account).<br>2. Enter `999999.99`.<br>3. Select `1` (View Balance). | The amount fits the `PIC 9(6)V99` field but exceeds the available balance. The application displays the insufficient-funds message and the balance remains `001000.00`. | TBD | TBD | Confirms behavior at the amount field's upper representable boundary without credit overflow. |
